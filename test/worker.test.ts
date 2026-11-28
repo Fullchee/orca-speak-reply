@@ -34,9 +34,12 @@ async function mount(context: unknown) {
         : { entries: [{ kind: 'message', role: 'assistant', text: 'Done.' }] }
     return JSON.stringify({ ok: true, result: answer })
   }
-  const worker = await mountWorker({ default: createActivate({ runOrca, speak: speaker.speak }) }, {
-    host: mockHost({ results: { 'workspace.readContext': context, 'statusBar.update': { ok: true } } }),
-  })
+  const worker = await mountWorker(
+    { default: createActivate({ runOrca, speak: speaker.speak }) },
+    {
+      host: mockHost({ results: { 'workspace.readContext': context, 'statusBar.update': { ok: true } } }),
+    },
+  )
   return { worker, speaker }
 }
 
@@ -45,7 +48,10 @@ type StatusUpdate = { id: string; text?: string; visible?: boolean }
 
 const updates = (worker: Worker) => worker.host.callsOf('statusBar.update') as StatusUpdate[]
 const mainLabels = (worker: Worker) => updates(worker).flatMap((u) => (u.id === 'speak' ? [u.text] : []))
-const isShown = (worker: Worker, id: string) => updates(worker).filter((u) => u.id === id).at(-1)?.visible
+const isShown = (worker: Worker, id: string) =>
+  updates(worker)
+    .filter((u) => u.id === id)
+    .at(-1)?.visible
 const isStopShown = (worker: Worker) => isShown(worker, 'stop')
 
 const focused = { workspaceId: 'identity:w', branch: 'b', displayName: 'b', terminals: [] }

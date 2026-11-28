@@ -73,10 +73,7 @@ test('reduces Markdown to plain sentences', () => {
     'const x = 1',
     '```',
   ].join('\n')
-  assert.equal(
-    toSpeech(markdown),
-    ['  Title', 'Bold  item with a link', 'See  (link)  now.', '  a   b  ', '', ' (code block) '].join('\n'),
-  )
+  assert.equal(toSpeech(markdown), ['  Title', 'Bold  item with a link', 'See  (link)  now.', '  a   b  ', '', ' (code block) '].join('\n'))
 })
 
 test('finds the CLI in the app bundle running the worker', () => {

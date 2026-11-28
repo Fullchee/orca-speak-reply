@@ -17,7 +17,7 @@ export type Speech = {
   previous(): void
   done: Promise<void>
 }
-export type Deps = { runOrca: RunOrca; speak(text: string): Speech }
+export type Deps = { runOrca: RunOrca; speak: (text: string) => Speech }
 
 const WORDS_PER_MINUTE = '210'
 
@@ -188,9 +188,7 @@ export default createActivate({
   // The CLI exits 1 on a failed lookup but still prints its JSON answer, which names the error.
   runOrca: (args) =>
     new Promise((resolve, reject) =>
-      execFile(orcaCli, args, { maxBuffer: 16 * 1024 * 1024 }, (error, stdout) =>
-        stdout ? resolve(stdout) : reject(error),
-      ),
+      execFile(orcaCli, args, { maxBuffer: 16 * 1024 * 1024 }, (error, stdout) => (stdout ? resolve(stdout) : reject(error))),
     ),
   // `say` repeats its last word when it exits mid-playback, so it only renders clips and `afplay` plays them.
   speak: (text) => {

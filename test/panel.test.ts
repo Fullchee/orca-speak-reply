@@ -24,7 +24,10 @@ async function mountPanel(answers: (ReplyList | Error)[]) {
 test('lists each reply with its age, and plays the one pressed', async () => {
   const { view, played } = await mountPanel([twoReplies])
   const rows = view.findAll({ type: 'ListItem' })
-  assert.deepEqual(rows.map((row) => row.label), ['Done.', 'Plan'])
+  assert.deepEqual(
+    rows.map((row) => row.label),
+    ['Done.', 'Plan'],
+  )
   assert.match(rows[1].text, /1 reply ago/)
   await view.press(rows[1])
   assert.deepEqual(played, ['Plan spoken'])

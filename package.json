@@ -3,13 +3,24 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "lint": "oxfmt --check && oxlint",
+    "format": "oxfmt",
     "typecheck": "tsc -p .",
     "test": "orca plugin test .",
     "validate": "orca plugin validate .",
-    "plugin:install": "orca plugin install Fullchee/orca-speak-reply"
+    "plugin:install": "orca plugin install Fullchee/orca-speak-reply",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "lefthook": "^2.2.2",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2008",
     "typescript": "7"
-  }
+  },
+  "packageManager": "bun@1.4.5",
+  "trustedDependencies": [
+    "lefthook"
+  ]
 }

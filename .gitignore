@@ -1,2 +1,3 @@
 node_modules/
+# .orca/types is force-added: CI has no Orca app to run `orca plugin types`.
 .orca/

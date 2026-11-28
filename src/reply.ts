@@ -10,9 +10,7 @@ export const NO_WORKSPACE = 'No workspace is focused.'
 export const NO_REPLY = 'No reply to read in this workspace.'
 
 async function orcaJson<T>(runOrca: RunOrca, args: string[]): Promise<T> {
-  const answer = JSON.parse(await runOrca([...args, '--json'])) as
-    | { ok: true; result: T }
-    | { ok: false; error: { message: string } }
+  const answer = JSON.parse(await runOrca([...args, '--json'])) as { ok: true; result: T } | { ok: false; error: { message: string } }
   if (!answer.ok) throw new Error(`orca ${args.join(' ')}: ${answer.error.message}`)
   return answer.result
 }
@@ -33,9 +31,7 @@ export async function recentReplies(workspaceId: string, runOrca: RunOrca): Prom
     '--limit',
     '100',
   ])
-  return entries
-    .flatMap((entry) => (entry.kind === 'message' && entry.role === 'assistant' && entry.text ? [entry.text] : []))
-    .reverse()
+  return entries.flatMap((entry) => (entry.kind === 'message' && entry.role === 'assistant' && entry.text ? [entry.text] : [])).reverse()
 }
 
 /** The words to speak for the newest agent reply in a workspace. */

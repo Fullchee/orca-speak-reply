@@ -40,8 +40,9 @@ Nothing leaves your machine.
 
 ```sh
 bun install
-orca plugin types .        # writes .orca/types, which tsconfig.json extends
+orca plugin types .        # refreshes the committed .orca/types after an Orca update
 orca plugin dev watch .    # load into Orca, reload on save, stream logs
+bun run lint               # oxfmt --check and oxlint; `bun run format` fixes style
 bun run typecheck
 bun run test
 bun run plugin:install     # install the newest GitHub release into Orca

@@ -1,0 +1,20 @@
+pre-commit:
+  commands:
+    # Formats staged files and stages the result, so a commit never fails on style alone.
+    format:
+      glob: '*.{js,ts,tsx,json,jsonc,md,yml,yaml}'
+      run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    typecheck:
+      glob: '*.{ts,tsx}'
+      run: bun run typecheck
+
+pre-push:
+  commands:
+    lint:
+      glob: '*.{ts,tsx}'
+      run: bunx oxlint {push_files}
+    # Needs the Orca app, so CI can't run it.
+    test:
+      glob: '*.{ts,tsx}'
+      run: bun run test
