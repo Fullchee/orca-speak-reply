@@ -8,6 +8,10 @@ After each change to the plugin, commit it, then run `bun run release minor` for
 
 The script bumps the version, runs the checks, commits, tags, pushes to `main` and installs the release into Orca. It always approves the install, even when the update asks for more access: the owner approved that once for every release.
 
+## GitHub Actions
+
+`.github/workflows/actions.lock` pins every action to a commit. After changing a `uses:` line, run `GH_TOKEN=$(gh auth token --user Fullchee) gh actions-lock` and commit the lock with it.
+
 ## Failure log
 
 ### Releasing

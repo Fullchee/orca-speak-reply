@@ -8,6 +8,10 @@ pre-commit:
     typecheck:
       glob: '*.{ts,tsx}'
       run: bun run typecheck
+    # Fails when a `uses:` line changes without `gh actions-lock` updating .github/workflows/actions.lock.
+    actions-lock:
+      glob: '.github/workflows/*'
+      run: gh actions-lock --no-fix
 
 pre-push:
   commands:
