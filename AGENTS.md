@@ -4,14 +4,9 @@ An Orca plugin that reads the last agent reply aloud. See [README.md](README.md)
 
 ## Ship every change to the running Orca
 
-After each change, release it and update the installed plugin. Orca installs this plugin from its newest `vX.Y.Z` tag, so a commit alone changes nothing in Orca.
+After each change to the plugin, commit it, then run `bun run release minor` for a feature or `bun run release patch` for a fix. Skip it for changes that ship nothing, such as docs or tooling.
 
-1. Bump `version` in `orca-plugin.json`: minor for a feature, patch for a fix.
-2. Run `bun run typecheck`, `bun run test` and `bun run validate`.
-3. Commit, push to `main`, then tag the commit `vX.Y.Z` (matching `version`) and push the tag.
-4. Run `bun run plugin:install`.
-5. If it exits 3 (`approval_required`), the update adds commands, shortcuts, buttons or capabilities. Run the printed `--approve <fingerprint>` command when it only adds what the change introduced; ask the user first if it grows `capabilities` or `execution`.
-6. Run `orca plugin list` and check that `fullchee.speak-reply` shows the new version and `running`.
+The script bumps the version, runs the checks, commits, tags, pushes to `main` and installs the release into Orca. It always approves the install, even when the update asks for more access: the owner approved that once for every release.
 
 ## Failure log
 

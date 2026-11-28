@@ -46,6 +46,7 @@ bun run lint               # oxfmt --check and oxlint; `bun run format` fixes st
 bun run typecheck
 bun run test
 bun run plugin:install     # install the newest GitHub release into Orca
+bun run release patch      # release committed work as a new version and install it (or: minor)
 ```
 
 ## License

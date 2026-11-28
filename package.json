@@ -9,6 +9,7 @@
     "test": "orca plugin test .",
     "validate": "orca plugin validate .",
     "plugin:install": "orca plugin install Fullchee/orca-speak-reply",
+    "release": "scripts/release.sh",
     "prepare": "lefthook install"
   },
   "devDependencies": {
