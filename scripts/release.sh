@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Releases what is on main as a new version and installs it into the running Orca.
 # Orca installs this plugin from its newest vX.Y.Z tag, so a commit alone changes nothing there.
-# main only changes through PRs with green CI, so the version bump goes through one too, and CI tags it.
+# main only changes through PRs with green CI, so the version bump goes through one too, and CI tags and releases it.
 set -euo pipefail
 
 usage="usage: bun run release minor|patch   (minor for a feature, patch for a fix)"
@@ -46,11 +46,11 @@ gh pr create --fill --base main
 gh pr merge --auto --squash --delete-branch
 git switch --quiet main
 
-echo "Waiting for CI to merge the PR and tag v$next…"
+echo "Waiting for CI to merge the PR, tag v$next and publish its GitHub Release…"
 deadline=$((SECONDS + 900))
-until git ls-remote --exit-code --tags origin "refs/tags/v$next" >/dev/null; do
+until gh release view "v$next" >/dev/null 2>&1; do
   if [[ $(gh pr view "release/v$next" --json state --jq .state) == CLOSED ]] || ((SECONDS > deadline)); then
-    echo "v$next was not tagged. Check the PR: gh pr view release/v$next --web" >&2
+    echo "v$next was not released. Check the PR: gh pr view release/v$next --web" >&2
     exit 1
   fi
   sleep 15
@@ -72,3 +72,4 @@ elif [[ $status -ne 0 ]]; then
 fi
 
 orca plugin list | grep -F "fullchee.speak-reply $next" | grep -F running
+gh release view "v$next" --json url --jq .url
