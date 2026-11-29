@@ -31,8 +31,8 @@ jobs:
       - run: bun run typecheck
         if: ${{ !cancelled() }}
 
-  # main only changes through PRs, so a merged version bump gets its release tag here.
-  tag:
+  # main only changes through PRs, so a merged version bump gets its release tag and GitHub Release here.
+  release:
     needs: check
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -41,12 +41,18 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Tag the manifest version if it has no tag yet
+      - name: Tag and release the manifest version if it has no release yet
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version="v$(jq -r .version orca-plugin.json)"
-          if git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
-            echo "$version is already tagged."
-          else
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "$version is already released."
+            exit 0
+          fi
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
             git tag "$version"
             git push origin "$version"
           fi
+          gh release create "$version" --verify-tag --generate-notes --title "$version" \
+            --notes "Install or update: \`orca plugin install ${GITHUB_REPOSITORY}@$version\`"
