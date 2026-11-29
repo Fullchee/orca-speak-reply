@@ -6,7 +6,7 @@ An Orca plugin that reads the last agent reply aloud. See [README.md](README.md)
 
 After a change's PR merges, run `bun run release minor` for a feature or `bun run release patch` for a fix from an up-to-date `main`. Skip it for changes that ship nothing, such as docs or tooling.
 
-The script bumps the version, runs the checks, commits, tags, pushes to `main` and installs the release into Orca. It always approves the install, even when the update asks for more access: the owner approved that once for every release.
+The script bumps the version on a `release/vX.Y.Z` branch, runs the checks and opens a PR set to auto-merge. Once CI passes, it merges and CI tags `vX.Y.Z` on `main`. The script waits for the tag, then installs the release into Orca. It always approves the install, even when the update asks for more access: the owner approved that once for every release.
 
 ## GitHub Actions
 
