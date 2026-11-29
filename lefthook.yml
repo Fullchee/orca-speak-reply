@@ -27,7 +27,6 @@ pre-push:
     lint:
       glob: '*.{ts,tsx}'
       run: bunx oxlint {push_files}
-    # Needs the Orca app, so CI can't run it.
     test:
       glob: '*.{ts,tsx}'
       run: bun run test

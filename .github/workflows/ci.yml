@@ -13,7 +13,6 @@ concurrency:
   # A run on main may be tagging a release, so only PR runs give way to newer pushes.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# `bun run test` and `bun run validate` need the Orca app, so lefthook runs them before each push instead.
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -29,6 +28,22 @@ jobs:
       - run: bun run lint
         if: ${{ !cancelled() }}
       - run: bun run typecheck
+        if: ${{ !cancelled() }}
+      # `orca plugin test` loads `orca/testing` from the desktop app; the server build doesn't ship it.
+      - name: Install the Orca CLI
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORCA_VERSION: v1.4.282
+        run: |
+          gh release download "$ORCA_VERSION" --repo stablyai/orca --pattern 'orca-ide_*_amd64.deb' --output "$RUNNER_TEMP/orca.deb"
+          dpkg-deb -x "$RUNNER_TEMP/orca.deb" "$RUNNER_TEMP/orca"
+          mkdir "$RUNNER_TEMP/bin"
+          ln -s "$RUNNER_TEMP/orca/opt/Orca/resources/bin/orca-ide" "$RUNNER_TEMP/bin/orca"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: bun run test
+        if: ${{ !cancelled() }}
+      - run: bun run validate
         if: ${{ !cancelled() }}
 
   # main only changes through PRs, so a merged version bump gets its release tag and GitHub Release here.
