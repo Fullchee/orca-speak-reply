@@ -1,4 +1,8 @@
 pre-commit:
+  # A script, not a command: lefthook skips commands when a commit has no staged files.
+  scripts:
+    no-commit-to-main.sh:
+      runner: bash
   commands:
     # Formats staged files and stages the result, so a commit never fails on style alone.
     format:
@@ -14,6 +18,11 @@ pre-commit:
       run: gh actions-lock --no-fix
 
 pre-push:
+  # A script, not a command: lefthook skips commands when a push adds no new files.
+  scripts:
+    no-push-to-main.sh:
+      use_stdin: true
+      runner: bash
   commands:
     lint:
       glob: '*.{ts,tsx}'

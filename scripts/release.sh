@@ -12,6 +12,13 @@ if ! git diff --quiet HEAD; then
   exit 1
 fi
 
+# The release pushes HEAD to main, so from any other commit it would skip the PR.
+git fetch --quiet origin main
+if [[ $(git branch --show-current) != main || $(git rev-parse HEAD) != $(git rev-parse FETCH_HEAD) ]]; then
+  echo "Release from an up-to-date main after the PR merges." >&2
+  exit 1
+fi
+
 current=$(jq -r .version orca-plugin.json)
 IFS=. read -r major minor patch <<<"$current"
 case $bump in
@@ -27,9 +34,10 @@ bun run typecheck
 bun run test
 bun run validate
 
-git commit --quiet -m "chore(release): v$next" -- orca-plugin.json
+# The version bump is the one change that goes straight to main.
+LEFTHOOK_EXCLUDE=no-commit-to-main.sh git commit --quiet -m "chore(release): v$next" -- orca-plugin.json
 git tag "v$next"
-git push origin HEAD:main
+LEFTHOOK_EXCLUDE=no-push-to-main.sh git push origin HEAD:main
 git push origin "v$next"
 
 # Exit 3 means the update adds access and needs approval; the owner approves every release.
