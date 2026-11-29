@@ -1,21 +1,26 @@
 #!/usr/bin/env bash
-# Releases the committed work as a new version and installs it into the running Orca.
+# Releases what is on main as a new version and installs it into the running Orca.
 # Orca installs this plugin from its newest vX.Y.Z tag, so a commit alone changes nothing there.
+# main only changes through PRs with green CI, so the version bump goes through one too, and CI tags it.
 set -euo pipefail
 
 usage="usage: bun run release minor|patch   (minor for a feature, patch for a fix)"
 bump=${1:?$usage}
 cd "$(dirname "$0")/.."
+GH_TOKEN=$(gh auth token --user Fullchee)
+export GH_TOKEN
 
-if ! git diff --quiet HEAD; then
-  echo "Commit your changes first: release only bumps the version." >&2
+if [[ $(git branch --show-current) != main ]]; then
+  echo "Release from main: merge your PR, then git switch main && git pull." >&2
   exit 1
 fi
-
-# The release pushes HEAD to main, so from any other commit it would skip the PR.
+if ! git diff --quiet HEAD; then
+  echo "Commit or stash your changes first: release ships only what is on main." >&2
+  exit 1
+fi
 git fetch --quiet origin main
-if [[ $(git branch --show-current) != main || $(git rev-parse HEAD) != $(git rev-parse FETCH_HEAD) ]]; then
-  echo "Release from an up-to-date main after the PR merges." >&2
+if [[ $(git rev-parse HEAD) != $(git rev-parse FETCH_HEAD) ]]; then
+  echo "Local main differs from origin/main. Run git pull first." >&2
   exit 1
 fi
 
@@ -27,6 +32,7 @@ case $bump in
   *) echo "$usage" >&2; exit 1 ;;
 esac
 
+git switch --quiet -c "release/v$next"
 # sed, not jq: jq would rewrite the whole manifest's layout.
 sed -i '' "s/\"version\": \"$current\"/\"version\": \"$next\"/" orca-plugin.json
 bun run lint
@@ -34,11 +40,23 @@ bun run typecheck
 bun run test
 bun run validate
 
-# The version bump is the one change that goes straight to main.
-LEFTHOOK_EXCLUDE=no-commit-to-main.sh git commit --quiet -m "chore(release): v$next" -- orca-plugin.json
-git tag "v$next"
-LEFTHOOK_EXCLUDE=no-push-to-main.sh git push origin HEAD:main
-git push origin "v$next"
+git commit --quiet -m "chore(release): v$next" -- orca-plugin.json
+git push --quiet -u origin "release/v$next"
+gh pr create --fill --base main
+gh pr merge --auto --squash --delete-branch
+git switch --quiet main
+
+echo "Waiting for CI to merge the PR and tag v$next…"
+deadline=$((SECONDS + 900))
+until git ls-remote --exit-code --tags origin "refs/tags/v$next" >/dev/null; do
+  if [[ $(gh pr view "release/v$next" --json state --jq .state) == CLOSED ]] || ((SECONDS > deadline)); then
+    echo "v$next was not tagged. Check the PR: gh pr view release/v$next --web" >&2
+    exit 1
+  fi
+  sleep 15
+done
+git pull --quiet --ff-only origin main
+git branch --quiet -D "release/v$next"
 
 # Exit 3 means the update adds access and needs approval; the owner approves every release.
 set +e
