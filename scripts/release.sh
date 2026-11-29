@@ -34,9 +34,10 @@ bun run typecheck
 bun run test
 bun run validate
 
-git commit --quiet -m "chore(release): v$next" -- orca-plugin.json
+# The version bump is the one change that goes straight to main.
+LEFTHOOK_EXCLUDE=no-commit-to-main.sh git commit --quiet -m "chore(release): v$next" -- orca-plugin.json
 git tag "v$next"
-git push origin HEAD:main
+LEFTHOOK_EXCLUDE=no-push-to-main.sh git push origin HEAD:main
 git push origin "v$next"
 
 # Exit 3 means the update adds access and needs approval; the owner approves every release.
