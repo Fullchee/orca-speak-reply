@@ -12,6 +12,13 @@ if ! git diff --quiet HEAD; then
   exit 1
 fi
 
+# The release pushes HEAD to main, so from any other commit it would skip the PR.
+git fetch --quiet origin main
+if [[ $(git branch --show-current) != main || $(git rev-parse HEAD) != $(git rev-parse FETCH_HEAD) ]]; then
+  echo "Release from an up-to-date main after the PR merges." >&2
+  exit 1
+fi
+
 current=$(jq -r .version orca-plugin.json)
 IFS=. read -r major minor patch <<<"$current"
 case $bump in
