@@ -4,7 +4,7 @@ An Orca plugin that reads the last agent reply aloud. See [README.md](README.md)
 
 ## Ship every change to the running Orca
 
-Never commit a change to `main` or push it: push a branch and open a PR with `gh pr create`. After the PR merges, run `bun run release minor` for a feature or `bun run release patch` for a fix from an up-to-date `main`. The release's version-bump commit and tag are the one direct push to `main`. Skip it for changes that ship nothing, such as docs or tooling.
+Never commit a change to `main` or push it: push a branch and open a PR with `gh pr create`. After the PR merges, run `bun run release minor` for a feature or `bun run release patch` for a fix from an up-to-date `main`. The release's version-bump commit and tag are the one direct push to `main`. Skip the release for changes that ship nothing, such as docs or tooling.
 
 The script bumps the version, runs the checks, commits, tags, pushes to `main` and installs the release into Orca. It always approves the install, even when the update asks for more access: the owner approved that once for every release.
 
