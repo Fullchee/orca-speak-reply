@@ -6,7 +6,7 @@ pre-commit:
   commands:
     # Formats staged files and stages the result, so a commit never fails on style alone.
     format:
-      glob: '*.{js,ts,tsx,json,jsonc,md,yml,yaml}'
+      glob: '*.{js,ts,tsx,json,jsonc,json5,md,yml,yaml}'
       run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
     typecheck:
