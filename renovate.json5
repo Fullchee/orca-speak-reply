@@ -1,6 +1,6 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  extends: ['github>Fullchee/renovate-config'],
+  extends: ['github>Fullchee/renovate-config', 'helpers:pinGitHubActionDigests'],
 
   // Action bumps also need `gh actions-lock` to rewrite .github/workflows/actions.lock, which Renovate can't run.
   enabledManagers: ['bun', 'custom.regex'],
