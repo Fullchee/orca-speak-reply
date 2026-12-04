@@ -46,6 +46,19 @@ jobs:
       - run: bun run validate
         if: ${{ !cancelled() }}
 
+  zizmor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@v0.9.2
+        with:
+          advanced-security: false
+
   # main only changes through PRs, so a merged version bump gets its release tag and GitHub Release here.
   release:
     needs: check
@@ -56,6 +69,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          # `git push origin "$version"` below needs the persisted token.
+          persist-credentials: true
       - name: Tag and release the manifest version if it has no release yet
         env:
           GH_TOKEN: ${{ github.token }}
