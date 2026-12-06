@@ -1,29 +1,4 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  extends: ['github>Fullchee/renovate-config'],
-
-  // Action bumps also need `gh actions-lock` to rewrite .github/workflows/actions.lock, which Renovate can't run.
-  enabledManagers: ['bun', 'custom.regex'],
-
-  customManagers: [
-    {
-      customType: 'regex',
-      managerFilePatterns: ['/^\\.github/workflows/ci\\.yml$/'],
-      matchStrings: ['ORCA_VERSION: (?<currentValue>v\\S+)'],
-      depNameTemplate: 'stablyai/orca',
-      datasourceTemplate: 'github-releases',
-    },
-  ],
-
-  packageRules: [
-    {
-      matchDepTypes: ['devDependencies'],
-      matchUpdateTypes: ['minor', 'patch'],
-      groupName: 'dev dependencies',
-    },
-    {
-      matchPackageNames: ['oxlint', 'oxlint-tsgolint', 'oxfmt'],
-      groupName: 'oxc tooling',
-    },
-  ],
+  extends: ['github>Fullchee/renovate-config', 'github>Fullchee/renovate-config:orca-plugin'],
 }
