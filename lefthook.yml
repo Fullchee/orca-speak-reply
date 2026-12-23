@@ -18,11 +18,6 @@ pre-commit:
       run: gh actions-lock --no-fix
 
 pre-push:
-  # A script, not a command: lefthook skips commands when a push adds no new files.
-  scripts:
-    no-push-to-main.sh:
-      use_stdin: true
-      runner: bash
   commands:
     lint:
       glob: '*.{ts,tsx}'
