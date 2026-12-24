@@ -12,7 +12,7 @@ The script bumps the version on a `release/vX.Y.Z` branch, runs the checks and o
 
 `.github/workflows/actions.lock` pins every action to a commit. After changing a `uses:` line, run `GH_TOKEN=$(gh auth token --user Fullchee) gh actions-lock` and commit the lock with it.
 
-## Failure log
+## Lessons log
 
 ### Releasing
 
