@@ -1,6 +1,6 @@
 # Speak Reply for Orca
 
-Playbook: `~/personal-projects/home/docs/playbooks/orca-plugin.md`. Add lessons that apply to every project of this type there, not here.
+Playbook: the `fz:playbook` skill, page `orca-plugin`. Add lessons that apply to every project of this type there, not here.
 
 An Orca plugin that reads the last agent reply aloud. See [README.md](README.md) for use and development commands.
 
